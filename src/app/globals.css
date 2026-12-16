@@ -1,0 +1,235 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&family=Vazirmatn:wght@100..900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 98%;
+    --surface: 0 0% 100%;
+    --foreground: 230 20% 11%;
+    --muted: 222 9% 52%;
+    --muted-foreground: 222 9% 44%;
+    --primary: 244 74% 63%;
+    --primary-light: 250 100% 80%;
+    --primary-foreground: 0 0% 100%;
+    --success: 152 62% 38%;
+    --warning: 36 79% 55%;
+    --danger: 354 70% 63%;
+    --border: 228 26% 92%;
+    --accent: 245 60% 96%;
+    --shadow: 230 25% 12%;
+  }
+
+  .dark {
+    --background: 230 16% 8%;
+    --surface: 228 16% 12%;
+    --foreground: 240 20% 96%;
+    --muted: 228 10% 67%;
+    --muted-foreground: 228 10% 67%;
+    --primary: 250 100% 76%;
+    --primary-light: 250 100% 86%;
+    --primary-foreground: 240 25% 8%;
+    --success: 152 55% 48%;
+    --warning: 36 80% 60%;
+    --danger: 354 72% 68%;
+    --border: 228 14% 19%;
+    --accent: 230 14% 16%;
+    --shadow: 0 0% 0%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    background-color: hsl(var(--background));
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01" on, "cv01" on, "cv11" on;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[lang="fa"] body {
+    font-family: "Vazirmatn", "Geist", system-ui, sans-serif;
+    font-feature-settings: normal;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.22);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  /* Keep Latin/Arabic numbers and IPA readable inside Persian text */
+  .ipa,
+  .ltr-text,
+  .force-ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .bidi-isolate {
+    unicode-bidi: isolate;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted) / 0.35) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted) / 0.3);
+    border-radius: 999px;
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-2xl border border-border/80 bg-surface shadow-soft;
+  }
+
+  .editorial-kicker {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-muted;
+  }
+
+  .focus-ring {
+    @apply outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-primary;
+  }
+
+  .mesh-bg {
+    background-image:
+      radial-gradient(60% 55% at 12% 8%, hsl(var(--primary) / 0.1), transparent 60%),
+      radial-gradient(45% 40% at 92% 4%, hsl(var(--primary-light) / 0.16), transparent 55%),
+      radial-gradient(50% 45% at 70% 95%, hsl(var(--success) / 0.06), transparent 60%);
+  }
+
+  .dotted-grid {
+    background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--foreground) / 0.04),
+      transparent
+    );
+    animation: shimmer 1.8s infinite;
+  }
+
+  .flashcard-scene {
+    perspective: 1600px;
+  }
+
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flashcard-inner.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  html[dir="rtl"] .flashcard-inner.is-flipped {
+    transform: rotateY(-180deg);
+  }
+
+  .flashcard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flashcard-back {
+    transform: rotateY(180deg);
+  }
+
+  html[dir="rtl"] .flashcard-back {
+    transform: rotateY(-180deg);
+  }
+
+  .prose-definition p {
+    @apply leading-7 text-foreground/90;
+  }
+
+  .hero-title {
+    @apply text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-5xl lg:text-6xl;
+  }
+
+  .page-title {
+    @apply text-balance text-2xl font-semibold tracking-[-0.02em] sm:text-3xl;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-shadow-soft {
+    text-shadow: 0 1px 2px hsl(var(--shadow) / 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

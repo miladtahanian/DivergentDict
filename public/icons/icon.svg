@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Divergent">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c6ff0"/>
+      <stop offset="1" stop-color="#4c3fd6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <path d="M148 132h96c74 0 126 48 126 124s-52 124-126 124h-96V132Zm84 196c46 0 76-30 76-72s-30-72-76-72h-26v144h26Z" fill="#ffffff"/>
+  <circle cx="352" cy="148" r="22" fill="#ffd166"/>
+</svg>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6558e8" />
+    <title>بدون اتصال · Divergent</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f8f9fc;
+        --surface: #ffffff;
+        --text: #171827;
+        --muted: #6b6f80;
+        --border: #e5e7f0;
+        --primary: #6558e8;
+        --primary-soft: rgba(101, 88, 232, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111219;
+          --surface: #181a24;
+          --text: #eceef7;
+          --muted: #9a9fb4;
+          --border: #262a38;
+          --primary: #8b80f5;
+          --primary-soft: rgba(139, 128, 245, 0.16);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(60rem 36rem at 15% -10%, var(--primary-soft), transparent 70%),
+          var(--bg);
+        color: var(--text);
+        font-family: "Vazirmatn", "Segoe UI", system-ui, -apple-system, sans-serif;
+        line-height: 1.7;
+      }
+      .card {
+        width: 100%;
+        max-width: 34rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 32px;
+        text-align: center;
+        box-shadow: 0 24px 60px -32px rgba(23, 24, 39, 0.35);
+      }
+      .mark {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 18px;
+        display: grid;
+        place-items: center;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #7c6ff0, #4c3fd6);
+        color: #fff;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+      h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+      h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+      p { margin: 0 auto 20px; max-width: 28rem; color: var(--muted); font-size: 14px; }
+      .en { direction: ltr; font-family: "Segoe UI", system-ui, sans-serif; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      button, a {
+        appearance: none;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        padding: 10px 18px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+      button:active, a:active { transform: translateY(1px); }
+      .primary { background: var(--primary); color: #fff; }
+      .secondary { background: transparent; color: var(--text); border-color: var(--border); }
+      .divider { height: 1px; background: var(--border); margin: 24px 0; }
+      .hint { font-size: 12px; color: var(--muted); margin: 0; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="mark" aria-hidden="true">D</div>
+      <h1>بدون اتصال هستید</h1>
+      <p>
+        Divergent به‌صورت آفلاین کار می‌کند و واژه‌های ذخیره‌شده در دسترس‌اند.
+        برای بارگذاری این صفحه، اتصال اینترنت خود را بررسی کنید.
+      </p>
+      <div class="actions">
+        <button class="primary" type="button" onclick="window.location.reload()">تلاش دوباره</button>
+        <a class="secondary" href="/dashboard">بازگشت به داشبورد</a>
+      </div>
+      <div class="divider"></div>
+      <div class="en" lang="en" dir="ltr">
+        <h2>You are offline</h2>
+        <p>
+          Divergent still works offline and your cached vocabulary stays available.
+          Check your connection to load this page.
+        </p>
+        <div class="actions">
+          <button class="primary" type="button" onclick="window.location.reload()">Try again</button>
+          <a class="secondary" href="/dashboard">Go to dashboard</a>
+        </div>
+      </div>
+      <p class="hint" style="margin-top: 22px">Divergent · Think Beyond Words</p>
+    </main>
+  </body>
+</html>
