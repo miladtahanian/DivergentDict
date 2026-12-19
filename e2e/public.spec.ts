@@ -16,20 +16,24 @@ test.describe("public site", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "fa");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "فراتر از واژه‌ها",
+      "هر واژه انگلیسی",
     );
   });
 
-  test("landing page offers sign in and registration", async ({ page, context }, testInfo) => {
+  test("landing leads with dictionary search and keeps auth secondary", async ({
+    page,
+    context,
+  }, testInfo) => {
     test.skip(testInfo.project.name === "mobile", "Desktop header actions are hidden on mobile.");
     await useEnglish(context);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Think beyond words",
+      "Look up any English word",
     );
+    await expect(page.getByRole("searchbox")).toBeVisible();
     const header = page.locator("header");
     await expect(
-      header.getByRole("link", { name: "Start learning" }),
+      header.getByRole("link", { name: "Create free account" }),
     ).toHaveAttribute("href", "/register");
     await expect(header.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
@@ -37,14 +41,10 @@ test.describe("public site", () => {
     );
   });
 
-  test("landing page has a working guest dictionary section", async ({ page, context }) => {
+  test("landing dictionary search works without an account", async ({ page, context }) => {
     await useEnglish(context);
     await page.goto("/");
-    const section = page.locator("#dictionary");
-    await expect(
-      section.getByRole("heading", { name: "Look up any English word right here" }),
-    ).toBeVisible();
-    const search = section.getByRole("searchbox");
+    const search = page.getByRole("searchbox");
     await expect(search).toBeVisible();
     await search.fill("diverge");
     await search.press("Enter");
