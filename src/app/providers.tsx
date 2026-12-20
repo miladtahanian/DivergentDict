@@ -8,8 +8,26 @@ import { useLocale } from "next-intl";
 
 function ServiceWorkerRegistrar() {
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production") return;
     if (!("serviceWorker" in navigator)) return;
+
+    if (process.env.NODE_ENV !== "production") {
+      // A production preview on the same origin (e.g. localhost:3000) can
+      // leave a service worker behind that serves cached chunks to the dev
+      // server, producing stale-module runtime errors. Clean it up in dev.
+      void (async () => {
+        try {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((registration) => registration.unregister()));
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((key) => caches.delete(key)));
+          }
+        } catch {
+          // Best-effort cleanup only.
+        }
+      })();
+      return;
+    }
 
     const register = () => {
       navigator.serviceWorker.register("/sw.js").catch(() => {

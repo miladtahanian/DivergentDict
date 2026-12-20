@@ -1,5 +1,5 @@
 /* Divergent service worker — progressive offline support. */
-const CACHE_VERSION = "divergent-v1";
+const CACHE_VERSION = "divergent-v2";
 const PRECACHE = [
   "/offline.html",
   "/manifest.webmanifest",
@@ -100,6 +100,31 @@ self.addEventListener("fetch", (event) => {
               status: 503,
               headers: { "Content-Type": "text/plain; charset=utf-8" },
             })
+          );
+        }
+      })(),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith("/_next/static/")) {
+    // Next.js assets are content-hashed in production but unhashed in dev.
+    // Always prefer the live response (falling back to cache when offline) so
+    // a stale worker can never pair old chunks with a fresh page.
+    event.respondWith(
+      (async () => {
+        const cached = await caches.match(request);
+        try {
+          const response = await fetch(request);
+          if (response && response.ok && response.type === "basic") {
+            const cache = await caches.open(CACHE_VERSION);
+            cache.put(request, response.clone()).catch(() => undefined);
+          }
+          return response;
+        } catch {
+          return (
+            cached ||
+            new Response("", { status: 504, statusText: "Offline" })
           );
         }
       })(),

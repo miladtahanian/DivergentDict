@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 /**
  * Shell for public pages that do not require an account (e.g. the dictionary).
  * Authenticated visitors get the full app shell from the route layout instead.
+ * Account and authentication prompts are intentionally omitted for now.
  */
 export async function PublicShell({ children }: { children: React.ReactNode }) {
   const common = await getTranslations("common");
@@ -26,20 +27,10 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
               <Link href="/dictionary">{nav("dictionary")}</Link>
             </Button>
             <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
-              <Link href="/about">{nav("about")}</Link>
+              <Link href="/#about">{nav("about")}</Link>
             </Button>
             <LocaleSwitch compact />
             <ThemeToggle />
-            <span className="mx-1 hidden h-6 w-px bg-border sm:block" />
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link href="/login">{landing("signIn")}</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/register">
-                <span className="sm:hidden">{common("start")}</span>
-                <span className="hidden sm:inline">{landing("getStarted")}</span>
-              </Link>
-            </Button>
           </nav>
         </div>
       </header>
@@ -56,7 +47,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
             <Link href="/dictionary" className="transition-colors hover:text-foreground">
               {nav("dictionary")}
             </Link>
-            <Link href="/about" className="transition-colors hover:text-foreground">
+            <Link href="/#about" className="transition-colors hover:text-foreground">
               {nav("about")}
             </Link>
           </div>

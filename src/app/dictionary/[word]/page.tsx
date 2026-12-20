@@ -83,12 +83,10 @@ export default function WordPage() {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const session = useOptionalSession();
-  const isGuest = !session;
   const userId = session?.userId ?? GUEST_USER_ID;
   const searchHistoryEnabled = session?.settings.search_history_enabled ?? true;
   const rawWord = params?.word ? decodeURIComponent(params.word) : "";
   const word = normalizeWord(rawWord);
-  const loginHref = `/login?next=${encodeURIComponent(`/dictionary/${encodeURIComponent(word)}`)}`;
 
   const query = useQuery({
     queryKey: ["dictionary", word],
@@ -253,19 +251,12 @@ export default function WordPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {isGuest ? (
-                <Button asChild size="sm">
-                  <Link href={loginHref}>
-                    <BookmarkPlus className="size-4" />
-                    {t("dictionary.signInToSave")}
-                  </Link>
-                </Button>
-              ) : (
+              {session ? (
                 <Button onClick={() => setSaveOpen(true)} size="sm">
                   {saved ? <Pencil className="size-4" /> : <BookmarkPlus className="size-4" />}
                   {saved ? t("common.edit") : t("dictionary.saveToVocabulary")}
                 </Button>
-              )}
+              ) : null}
               {saved ? (
                 <Button variant="secondary" size="sm" onClick={() => setCollectionOpen(true)}>
                   <FolderPlus className="size-4" />
@@ -435,20 +426,11 @@ export default function WordPage() {
                   <p className="mt-1 text-sm leading-6">{saved.personal_notes}</p>
                 </div>
               ) : null}
-              {!saved ? (
-                isGuest ? (
-                  <Button asChild className="mt-4 w-full" size="sm">
-                    <Link href={loginHref}>
-                      <BookmarkPlus className="size-4" />
-                      {t("dictionary.signInToSave")}
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button className="mt-4 w-full" size="sm" onClick={() => setSaveOpen(true)}>
-                    <BookmarkPlus className="size-4" />
-                    {t("dictionary.saveToVocabulary")}
-                  </Button>
-                )
+              {!saved && session ? (
+                <Button className="mt-4 w-full" size="sm" onClick={() => setSaveOpen(true)}>
+                  <BookmarkPlus className="size-4" />
+                  {t("dictionary.saveToVocabulary")}
+                </Button>
               ) : null}
             </CardContent>
           </Card>

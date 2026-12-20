@@ -20,11 +20,11 @@ test.describe("public site", () => {
     );
   });
 
-  test("landing leads with dictionary search and keeps auth secondary", async ({
+  test("landing leads with dictionary search and has no account prompts", async ({
     page,
     context,
   }, testInfo) => {
-    test.skip(testInfo.project.name === "mobile", "Desktop header actions are hidden on mobile.");
+    test.skip(testInfo.project.name === "mobile", "Desktop anchor navigation is hidden on mobile.");
     await useEnglish(context);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -32,13 +32,17 @@ test.describe("public site", () => {
     );
     await expect(page.getByRole("searchbox")).toBeVisible();
     const header = page.locator("header");
-    await expect(
-      header.getByRole("link", { name: "Create free account" }),
-    ).toHaveAttribute("href", "/register");
-    await expect(header.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    await expect(header.getByRole("link", { name: "Dictionary" })).toHaveAttribute(
       "href",
-      "/login",
+      "#dictionary",
     );
+    await expect(header.getByRole("link", { name: "About" })).toHaveAttribute(
+      "href",
+      "#about",
+    );
+    await expect(
+      page.getByRole("link", { name: /sign in|create.*account|register/i }),
+    ).toHaveCount(0);
   });
 
   test("landing dictionary search works without an account", async ({ page, context }) => {
@@ -60,16 +64,20 @@ test.describe("public site", () => {
     await page.goto("/dictionary");
     await expect(page.getByRole("heading", { level: 1, name: "Dictionary" })).toBeVisible();
     await expect(page.getByRole("searchbox")).toBeVisible();
-    await expect(page.getByText("Keep the words you look up")).toBeVisible();
+    await expect(page.getByText("Recent searches").first()).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /sign in|create.*account|register/i }),
+    ).toHaveCount(0);
     await expect(page.getByText("Configuration required")).toHaveCount(0);
   });
 
-  test("about page credits the team, photos, SEO metadata and GitHub", async ({
+  test("about content lives on the single landing page with team photos, SEO and GitHub", async ({
     page,
     context,
   }) => {
     await useEnglish(context);
     await page.goto("/about");
+    await expect(page).toHaveURL(/\/#about$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Milad Tahanian").first()).toBeVisible();
     await expect(page.getByText("Mohammad Mahdi Alishahi").first()).toBeVisible();
@@ -82,11 +90,14 @@ test.describe("public site", () => {
     await expect(page.locator('img[alt*="Mohammad Mahdi Alishahi"]').first()).toBeVisible();
 
     // SEO: canonical, description, Open Graph and JSON-LD structured data.
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/about$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /^https?:\/\/[^/]+\/?$/,
+    );
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /IELTS/);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      /About Divergent/,
+      /Free English Dictionary/,
     );
     const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
     const structured = JSON.parse(jsonLd ?? "{}");
@@ -131,7 +142,10 @@ test.describe("public site", () => {
 
     const worker = await request.get("/sw.js");
     expect(worker.ok()).toBe(true);
-    expect(await worker.text()).toContain("divergent-v1");
+    const workerBody = await worker.text();
+    expect(workerBody).toContain("divergent-v2");
+    // Next.js assets are network-first so stale chunks can't pair with fresh pages.
+    expect(workerBody).toContain('url.pathname.startsWith("/_next/static/")');
 
     const offline = await request.get("/offline.html");
     expect(offline.ok()).toBe(true);

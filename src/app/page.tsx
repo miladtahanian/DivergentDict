@@ -1,28 +1,74 @@
-﻿import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+﻿import type { Metadata } from "next";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowRight,
-  BookmarkPlus,
   BookOpen,
   Check,
-  Cloud,
   Layers,
-  ListChecks,
   Quote,
-  RotateCcw,
   Search,
   Sparkles,
   Volume2,
 } from "lucide-react";
+import { AboutContent } from "@/components/about/about-content";
 import { BrandWordmark } from "@/components/shared/brand";
 import { WordSearch } from "@/components/dictionary/word-search";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { getSiteUrl } from "@/lib/seo";
 
-export async function generateMetadata() {
+export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("landing");
-  return { title: t("metaTitle"), description: t("metaDescription") };
+  const about = await getTranslations("about");
+  const locale = await getLocale();
+  const site = getSiteUrl();
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+
+  return {
+    title,
+    description,
+    keywords: about("metaKeywords")
+      .split(",")
+      .map((keyword) => keyword.trim())
+      .filter(Boolean),
+    authors: [{ name: "Milad Tahanian", url: "https://github.com/miladtahanian" }],
+    creator: "Milad Tahanian",
+    publisher: "Divergent",
+    category: "education",
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      siteName: "Divergent",
+      locale: locale === "fa" ? "fa_IR" : "en_US",
+      alternateLocale: locale === "fa" ? ["en_US"] : ["fa_IR"],
+      url: site,
+      title,
+      description,
+      images: [
+        {
+          url: "/ProfileMilad.jpg",
+          width: 1000,
+          height: 1000,
+          alt: about("miladAlt"),
+        },
+        {
+          url: "/ProfileAlish.jpg",
+          width: 1440,
+          height: 1440,
+          alt: about("mohammadAlt"),
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/ProfileMilad.jpg"],
+    },
+  };
 }
 
 export default async function LandingPage() {
@@ -46,13 +92,6 @@ export default async function LandingPage() {
     { icon: Sparkles, title: t("entryFourTitle"), desc: t("entryFourDesc") },
   ];
 
-  const rememberFeatures = [
-    { icon: BookmarkPlus, title: t("rememberOneTitle"), desc: t("rememberOneDesc") },
-    { icon: RotateCcw, title: t("rememberTwoTitle"), desc: t("rememberTwoDesc") },
-    { icon: ListChecks, title: t("rememberThreeTitle"), desc: t("rememberThreeDesc") },
-    { icon: Cloud, title: t("rememberFourTitle"), desc: t("rememberFourDesc") },
-  ];
-
   const steps = [
     { title: t("stepOneTitle"), desc: t("stepOneDesc") },
     { title: t("stepTwoTitle"), desc: t("stepTwoDesc") },
@@ -68,25 +107,16 @@ export default async function LandingPage() {
           </Link>
           <nav className="ms-auto hidden items-center gap-1 sm:flex">
             <Button asChild variant="ghost" size="sm">
-              <Link href="/dictionary">{nav("dictionary")}</Link>
+              <Link href="#dictionary">{nav("dictionary")}</Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <Link href="/about">{nav("about")}</Link>
+              <Link href="#about">{nav("about")}</Link>
             </Button>
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             <LocaleSwitch compact />
             <ThemeToggle />
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/login">{t("signIn")}</Link>
-            </Button>
-            <Button asChild variant="secondary" size="sm">
-              <Link href="/register">{t("getStarted")}</Link>
-            </Button>
           </nav>
           <div className="ms-auto flex items-center gap-1 sm:hidden">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/dictionary">{nav("dictionary")}</Link>
-            </Button>
             <LocaleSwitch compact />
             <ThemeToggle />
           </div>
@@ -94,7 +124,7 @@ export default async function LandingPage() {
       </header>
 
       <main>
-        <section className="relative overflow-hidden">
+        <section id="dictionary" className="relative scroll-mt-20 overflow-hidden">
           <div className="pointer-events-none absolute inset-0 mesh-bg" aria-hidden />
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-[460px] dotted-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent)]"
@@ -150,20 +180,6 @@ export default async function LandingPage() {
             </div>
 
             <p className="mt-5 text-xs leading-6 text-muted">{t("noAccountNote")}</p>
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-3 text-xs">
-              <Link
-                href="/login"
-                className="font-medium text-muted transition-colors hover:text-foreground"
-              >
-                {t("signIn")}
-              </Link>
-              <span className="text-border" aria-hidden>
-                •
-              </span>
-              <Link href="/register" className="font-medium text-primary hover:underline">
-                {t("getStarted")}
-              </Link>
-            </div>
           </div>
         </section>
 
@@ -241,127 +257,33 @@ export default async function LandingPage() {
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-20">
-          <div className="grid gap-10 lg:grid-cols-[1fr_0.85fr] lg:items-center lg:gap-14">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.07] px-3 py-1 text-[11px] font-medium text-primary">
-                <Sparkles className="size-3.5" />
-                {t("rememberBadge")}
-              </span>
-              <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-                {t("rememberTitle")}
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-muted">{t("rememberDesc")}</p>
-              <div className="mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2">
-                {rememberFeatures.map((feature) => {
-                  const Icon = feature.icon;
-                  return (
-                    <div key={feature.title} className="group">
-                      <div className="flex size-10 items-center justify-center rounded-xl bg-success/10 text-success transition-colors group-hover:bg-success group-hover:text-white">
-                        <Icon className="size-5" strokeWidth={1.9} />
-                      </div>
-                      <h3 className="mt-4 text-[15px] font-semibold tracking-tight">
-                        {feature.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-7 text-muted">{feature.desc}</p>
-                    </div>
-                  );
-                })}
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.07] px-3 py-1 text-[11px] font-medium text-primary">
+              <Layers className="size-3.5" />
+              {t("stepsBadge")}
+            </span>
+            <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
+              {t("stepsTitle")}
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted">{t("stepsDesc")}</p>
+          </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-3">
+            {steps.map((step, index) => (
+              <div
+                key={step.title}
+                className="relative rounded-2xl border border-border bg-surface p-6 shadow-sm"
+              >
+                <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
+                  {index + 1}
+                </span>
+                <h3 className="mt-4 text-[15px] font-semibold tracking-tight">{step.title}</h3>
+                <p className="mt-2 text-sm leading-7 text-muted">{step.desc}</p>
               </div>
-              <p className="mt-6 rounded-xl border border-border bg-surface px-4 py-3 text-xs leading-6 text-muted">
-                {t("rememberNote")}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Button asChild variant="secondary">
-                  <Link href="/register">{t("rememberCta")}</Link>
-                </Button>
-                <Button asChild variant="ghost">
-                  <Link href="/dictionary">
-                    {t("rememberSecondary")}
-                    <ArrowRight className="size-3.5 rtl:rotate-180" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="relative mx-auto w-full max-w-md">
-              <div className="absolute -inset-4 rounded-[2rem] bg-success/10 blur-2xl" aria-hidden />
-              <div className="relative rounded-3xl border border-border bg-surface p-6 shadow-float sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-                    <RotateCcw className="size-3" />
-                    {t("studyLabel")}
-                  </span>
-                  <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success">
-                    {t("studyStatus")}
-                  </span>
-                </div>
-                <div className="mt-6">
-                  <h3 className="text-2xl font-semibold tracking-tight">{t("studyWord")}</h3>
-                  <p className="mt-1 text-sm leading-7 text-muted" dir="rtl" lang="fa">
-                    {t("studyTranslation")}
-                  </p>
-                </div>
-                <div className="mt-6 grid grid-cols-3 gap-2">
-                  {[
-                    [t("studyNextReview"), t("studyNextReviewValue")],
-                    [t("studyEase"), t("studyEaseValue")],
-                    [t("studyRepetitions"), t("studyRepetitionsValue")],
-                  ].map(([label, value]) => (
-                    <div
-                      key={label}
-                      className="rounded-xl border border-border bg-background p-2.5 text-center"
-                    >
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">
-                        {label}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold tabular-nums">{value}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {[t("studyRateAgain"), t("studyRateGood"), t("studyRateEasy")].map((label) => (
-                    <span
-                      key={label}
-                      className="rounded-full border border-border bg-background px-3 py-1.5 text-[11px] font-medium text-muted"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-4 text-[11px] leading-5 text-muted">{t("studyHint")}</p>
-              </div>
-            </div>
+            ))}
           </div>
         </section>
 
-        <section className="border-y border-border/70 bg-surface/45">
-          <div className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-20">
-            <div className="mx-auto max-w-2xl text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.07] px-3 py-1 text-[11px] font-medium text-primary">
-                <Layers className="size-3.5" />
-                {t("stepsBadge")}
-              </span>
-              <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-                {t("stepsTitle")}
-              </h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted">{t("stepsDesc")}</p>
-            </div>
-            <div className="mt-10 grid gap-5 sm:grid-cols-3">
-              {steps.map((step, index) => (
-                <div
-                  key={step.title}
-                  className="relative rounded-2xl border border-border bg-surface p-6 shadow-sm"
-                >
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
-                    {index + 1}
-                  </span>
-                  <h3 className="mt-4 text-[15px] font-semibold tracking-tight">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-muted">{step.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <AboutContent />
 
         <section className="mx-auto w-full max-w-6xl px-5 py-20">
           <div className="relative overflow-hidden rounded-3xl border border-border bg-surface px-6 py-14 text-center shadow-soft sm:px-12">
@@ -379,7 +301,7 @@ export default async function LandingPage() {
                   </Link>
                 </Button>
                 <Button asChild variant="secondary" size="lg">
-                  <Link href="/register">{t("ctaSecondary")}</Link>
+                  <Link href="#about">{t("ctaSecondary")}</Link>
                 </Button>
               </div>
               <blockquote className="mt-8 text-sm text-muted">{t("quote")}</blockquote>
@@ -394,10 +316,10 @@ export default async function LandingPage() {
           <p className="text-center">{t("footerNote")}</p>
           <div className="flex items-center gap-4">
             <span className="hidden sm:inline">{t("languageNote")}</span>
-            <Link href="/dictionary" className="transition-colors hover:text-foreground">
+            <Link href="#dictionary" className="transition-colors hover:text-foreground">
               {nav("dictionary")}
             </Link>
-            <Link href="/about" className="transition-colors hover:text-foreground">
+            <Link href="#about" className="transition-colors hover:text-foreground">
               {nav("about")}
             </Link>
           </div>

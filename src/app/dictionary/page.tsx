@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, Clock, History, Search, Sparkles, Trash2, X } from "lucide-react";
+import { Clock, History, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useOptionalSession } from "@/components/providers/session-provider";
 import { GUEST_USER_ID } from "@/lib/guest";
@@ -35,8 +35,6 @@ const STARTER_WORDS = [
 export default function DictionaryPage() {
   const t = useTranslations("dictionary");
   const common = useTranslations("common");
-  const nav = useTranslations("navigation");
-  const landing = useTranslations("landing");
   const status = useTranslations("history");
   const locale = useLocale() as Locale;
   const session = useOptionalSession();
@@ -180,55 +178,11 @@ export default function DictionaryPage() {
                 ))}
               </div>
             )}
-            {!session ? (
-              <p className="mt-4 text-[11px] leading-5 text-muted">{t("guestHistoryNote")}</p>
-            ) : null}
+            <p className="mt-4 text-[11px] leading-5 text-muted">{status("localOnly")}</p>
           </CardContent>
         </Card>
 
         <div className="space-y-4">
-          {session ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="size-4 text-primary" />
-                  {nav("wordOfTheDay")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-6 text-muted">{t("wordOfTheDayLink")}</p>
-                <Button asChild variant="secondary" size="sm" className="mt-3 w-full">
-                  <Link href="/word-of-the-day">
-                    {nav("wordOfTheDay")}
-                    <ArrowRight className="size-3.5 rtl:rotate-180" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card className="border-primary/25">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="size-4 text-primary" />
-                  {t("guestTitle")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-6 text-muted">{t("guestDesc")}</p>
-                <div className="mt-4 flex flex-col gap-2">
-                  <Button asChild size="sm" className="w-full">
-                    <Link href="/register">{landing("getStarted")}</Link>
-                  </Button>
-                  <Button asChild variant="secondary" size="sm" className="w-full">
-                    <Link href={`/login?next=${encodeURIComponent("/dictionary")}`}>
-                      {landing("signIn")}
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
           <Card>
             <CardHeader>
               <CardTitle>{t("suggestions")}</CardTitle>
@@ -248,7 +202,17 @@ export default function DictionaryPage() {
             </CardContent>
           </Card>
 
-          <p className="px-1 text-[11px] leading-5 text-muted">{t("sourceNote")}</p>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Search className="size-4 text-primary" />
+                {t("sourceAttribution")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm leading-6 text-muted">{t("sourceNote")}</p>
+            </CardContent>
+          </Card>
         </div>
       </div>
 

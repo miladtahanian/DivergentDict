@@ -4,6 +4,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // Keep test/E2E builds out of `.next` so `next build` never clobbers a
+  // running dev server's compiler cache.
+  distDir: process.env.NEXT_DIST_DIR?.trim() || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
