@@ -1,6 +1,7 @@
-﻿import type { Metadata } from "next";
+﻿"use client";
+
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   BookOpen,
@@ -17,64 +18,11 @@ import { WordSearch } from "@/components/dictionary/word-search";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { getSiteUrl } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("landing");
-  const about = await getTranslations("about");
-  const locale = await getLocale();
-  const site = getSiteUrl();
-  const title = t("metaTitle");
-  const description = t("metaDescription");
-
-  return {
-    title,
-    description,
-    keywords: about("metaKeywords")
-      .split(",")
-      .map((keyword) => keyword.trim())
-      .filter(Boolean),
-    authors: [{ name: "Milad Tahanian", url: "https://github.com/miladtahanian" }],
-    creator: "Milad Tahanian",
-    publisher: "Divergent",
-    category: "education",
-    alternates: { canonical: "/" },
-    openGraph: {
-      type: "website",
-      siteName: "Divergent",
-      locale: locale === "fa" ? "fa_IR" : "en_US",
-      alternateLocale: locale === "fa" ? ["en_US"] : ["fa_IR"],
-      url: site,
-      title,
-      description,
-      images: [
-        {
-          url: "/ProfileMilad.jpg",
-          width: 1000,
-          height: 1000,
-          alt: about("miladAlt"),
-        },
-        {
-          url: "/ProfileAlish.jpg",
-          width: 1440,
-          height: 1440,
-          alt: about("mohammadAlt"),
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ["/ProfileMilad.jpg"],
-    },
-  };
-}
-
-export default async function LandingPage() {
-  const t = await getTranslations("landing");
-  const common = await getTranslations("common");
-  const nav = await getTranslations("navigation");
+export default function LandingPage() {
+  const t = useTranslations("landing");
+  const common = useTranslations("common");
+  const nav = useTranslations("navigation");
 
   const starterWords = [
     "diverge",
@@ -158,7 +106,7 @@ export default async function LandingPage() {
                   {starterWords.map((word) => (
                     <Link
                       key={word}
-                      href={`/dictionary/${encodeURIComponent(word)}`}
+                      href={`/dictionary/word/?w=${encodeURIComponent(word)}`}
                       className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-primary/40 hover:text-primary"
                     >
                       {word}

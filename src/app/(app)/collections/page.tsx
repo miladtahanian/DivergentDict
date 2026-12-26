@@ -153,7 +153,7 @@ export default function CollectionsPage() {
                 className="surface-card group relative overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-float"
               >
                 <Link
-                  href={`/collections/${collection.id}`}
+                  href={`/collections/view/?id=${collection.id}`}
                   className="absolute inset-0 z-0"
                   aria-label={collection.title}
                 />

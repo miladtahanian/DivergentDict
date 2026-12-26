@@ -1,11 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { BrandWordmark } from "@/components/shared/brand";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
-export async function AuthShell({
+export function AuthShell({
   title,
   subtitle,
   children,
@@ -16,8 +18,8 @@ export async function AuthShell({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
-  const t = await getTranslations("auth");
-  const common = await getTranslations("common");
+  const t = useTranslations("auth");
+  const common = useTranslations("common");
 
   return (
     <div className="relative min-h-dvh overflow-hidden bg-background">

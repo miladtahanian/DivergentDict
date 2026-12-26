@@ -1,12 +1,14 @@
 /* Divergent service worker — progressive offline support. */
-const CACHE_VERSION = "divergent-v2";
+const CACHE_VERSION = "divergent-v3";
+// Works both at the domain root and under a sub-path (GitHub Pages project sites).
+const BASE = self.location.pathname.replace(/\/sw\.js$/, "");
 const PRECACHE = [
-  "/offline.html",
-  "/manifest.webmanifest",
-  "/icons/icon.svg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
+  `${BASE}/offline.html`,
+  `${BASE}/manifest.webmanifest`,
+  `${BASE}/icons/icon.svg`,
+  `${BASE}/icons/icon-192.png`,
+  `${BASE}/icons/icon-512.png`,
+  `${BASE}/icons/apple-touch-icon.png`,
 ];
 
 self.addEventListener("install", (event) => {
@@ -37,29 +39,28 @@ self.addEventListener("activate", (event) => {
 
 function isCacheableAsset(url) {
   return (
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/icons/") ||
-    url.pathname === "/manifest.webmanifest" ||
-    url.pathname === "/offline.html"
+    url.pathname.startsWith(`${BASE}/_next/static/`) ||
+    url.pathname.startsWith(`${BASE}/icons/`) ||
+    url.pathname === `${BASE}/manifest.webmanifest` ||
+    url.pathname === `${BASE}/offline.html`
   );
 }
 
 function isSensitivePath(url) {
   return (
-    url.pathname.startsWith("/api/") ||
-    url.pathname.startsWith("/auth/") ||
-    url.pathname.startsWith("/login") ||
-    url.pathname.startsWith("/register") ||
-    url.pathname.startsWith("/forgot-password") ||
-    url.pathname.startsWith("/reset-password")
+    url.pathname.startsWith(`${BASE}/auth/`) ||
+    url.pathname.startsWith(`${BASE}/login`) ||
+    url.pathname.startsWith(`${BASE}/register`) ||
+    url.pathname.startsWith(`${BASE}/forgot-password`) ||
+    url.pathname.startsWith(`${BASE}/reset-password`)
   );
 }
 
 function isPublicPage(url) {
   return (
-    url.pathname === "/" ||
-    url.pathname === "/about" ||
-    url.pathname === "/setup"
+    url.pathname === `${BASE}/` ||
+    url.pathname === `${BASE}/about/` ||
+    url.pathname === `${BASE}/setup/`
   );
 }
 
@@ -93,7 +94,7 @@ self.addEventListener("fetch", (event) => {
             const cached = await caches.match(request, { ignoreSearch: true });
             if (cached) return cached;
           }
-          const offline = await caches.match("/offline.html");
+          const offline = await caches.match(`${BASE}/offline.html`);
           return (
             offline ||
             new Response("Offline", {
@@ -107,7 +108,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/")) {
+  if (url.pathname.startsWith(`${BASE}/_next/static/`)) {
     // Next.js assets are content-hashed in production but unhashed in dev.
     // Always prefer the live response (falling back to cache when offline) so
     // a stale worker can never pair old chunks with a fresh page.

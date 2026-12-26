@@ -177,7 +177,7 @@ export default function WordOfTheDayView() {
                         {word.synonyms.map((item) => (
                           <Link
                             key={item}
-                            href={`/dictionary/${encodeURIComponent(item)}`}
+                            href={`/dictionary/word/?w=${encodeURIComponent(item)}`}
                             className="rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary"
                           >
                             {item}
@@ -195,7 +195,7 @@ export default function WordOfTheDayView() {
                         {word.antonyms.map((item) => (
                           <Link
                             key={item}
-                            href={`/dictionary/${encodeURIComponent(item)}`}
+                            href={`/dictionary/word/?w=${encodeURIComponent(item)}`}
                             className="rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary"
                           >
                             {item}
@@ -214,7 +214,7 @@ export default function WordOfTheDayView() {
                 {saved ? common("edit") : t("saveWord")}
               </Button>
               <Button asChild size="sm" variant="secondary">
-                <Link href={`/dictionary/${encodeURIComponent(word.word)}`}>
+                <Link href={`/dictionary/word/?w=${encodeURIComponent(word.word)}`}>
                   {t("openDictionary")}
                   <ArrowRight className="size-3.5 rtl:rotate-180" />
                 </Link>

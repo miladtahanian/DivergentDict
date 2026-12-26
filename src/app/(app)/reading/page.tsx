@@ -110,7 +110,7 @@ export default function ReadingPage() {
       await saveDocument.mutateAsync({ row, isNew: true });
       toast.success(t("saved"));
       setDialogOpen(false);
-      router.push(`/reading/${row.id}`);
+      router.push(`/reading/view/?id=${row.id}`);
     } catch {
       toast.error(common("error"));
     }
@@ -224,7 +224,7 @@ export default function ReadingPage() {
                     {formatDate(document.updated_at, locale)}
                   </span>
                   <Link
-                    href={`/reading/${document.id}`}
+                    href={`/reading/view/?id=${document.id}`}
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
                   >
                     {t("readingMode")}

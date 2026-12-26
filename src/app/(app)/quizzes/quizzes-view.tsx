@@ -211,7 +211,7 @@ export default function QuizzesView() {
     try {
       await saveQuiz.mutateAsync({ session, answers: finalAnswers });
       toast.success(t("notifications.quizComplete"));
-      router.push(`/quizzes/${sessionId}`);
+      router.push(`/quizzes/view/?id=${sessionId}`);
     } catch {
       toast.error(t("errors.saveFailed"));
       setSaving(false);
@@ -644,7 +644,7 @@ export default function QuizzesView() {
                     return (
                       <Link
                         key={session.id}
-                        href={`/quizzes/${session.id}`}
+                        href={`/quizzes/view/?id=${session.id}`}
                         className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-accent/60"
                       >
                         <span

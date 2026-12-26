@@ -1,11 +1,13 @@
+"use client";
+
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { DatabaseZap, KeyRound, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export async function ConfigRequired() {
-  const t = await getTranslations("setup");
-  const common = await getTranslations("common");
+export function ConfigRequired() {
+  const t = useTranslations("setup");
+  const common = useTranslations("common");
 
   return (
     <div className="mesh-bg flex min-h-dvh items-center justify-center px-4 py-16">

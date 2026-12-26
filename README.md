@@ -71,11 +71,14 @@ Authenticated application:
 - `/history`
 - `/settings`
 
-Server routes:
+Detail pages and account links (static-export friendly):
 
-- `/api/suggest` — Datamuse proxy (key stays on the server)
-- `/auth/callback` — Supabase PKCE callback
-- `/auth/confirm` — email link confirmation (`token_hash`)
+- `/dictionary/word?w=<word>` — dictionary entry page
+- `/collections/view?id=<id>`, `/quizzes/view?id=<id>`, `/reading/view?id=<id>`, `/writing/view?id=<id>` — detail pages
+- `/auth/callback` — completes Supabase PKCE sign-in in the browser
+- `/auth/confirm` — confirms email links (`token_hash`) in the browser
+
+Datamuse suggestions and related words are fetched directly from the browser (Datamuse allows cross-origin requests; no API key is needed).
 
 ---
 
@@ -168,6 +171,9 @@ In **Authentication → URL Configuration**:
   - `https://your-domain.com/auth/callback`
   - `https://your-domain.com/auth/confirm`
   - `https://your-domain.com/reset-password`
+  - `https://<user>.github.io/<repo>/auth/callback/`
+  - `https://<user>.github.io/<repo>/auth/confirm/`
+  - `https://<user>.github.io/<repo>/reset-password/`
 
 Email verification and password recovery use these links. Keep `NEXT_PUBLIC_APP_URL` in sync with the deployed origin (no trailing slash).
 
@@ -187,18 +193,17 @@ The migration creates an `avatars` bucket. Each user can write only inside their
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# Optional, server-side only. Datamuse works without a key;
-# a key only lifts rate limits. Never prefix with NEXT_PUBLIC_.
-DATAMUSE_API_KEY=
+NEXT_PUBLIC_BASE_PATH=
 ```
 
-| Variable | Required | Scope | Purpose |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | yes | client + server | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | client + server | Public anon key; RLS enforces access |
-| `NEXT_PUBLIC_APP_URL` | recommended | client + server | Auth redirect base URL |
-| `DATAMUSE_API_KEY` | no | server only | Higher Datamuse quota for `/api/suggest` |
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | yes (for accounts) | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes (for accounts) | Public anon key; RLS enforces access |
+| `NEXT_PUBLIC_APP_URL` | recommended | Public site URL used for metadata, sitemap and robots.txt (includes the sub-path on GitHub Pages, no trailing slash) |
+| `NEXT_PUBLIC_BASE_PATH` | for sub-path hosting | Sub-path the site is served from, e.g. `/DivergentDict`. Leave empty locally |
+
+All values are read at build time for the static export. Without Supabase values the site still builds and runs in guest dictionary mode.
 
 ---
 
@@ -207,13 +212,13 @@ DATAMUSE_API_KEY=
 Authentication is implemented with `@supabase/ssr` cookie sessions:
 
 - Email + password registration with email verification
-- Login, logout, session refresh in middleware
+- Login, logout and session handling with the Supabase browser client
 - Forgot-password email and reset-password page
 - Account deletion through the `delete_my_account()` RPC
-- Server-side route guard for the whole `(app)` route group
+- Client-side route guard for the whole `(app)` route group
 - One profile row per user; the `profiles.id` is the auth user id
 
-Middleware redirects unauthenticated visitors away from protected routes and authenticated visitors away from login/register. When Supabase is not configured, middleware steps aside so the app can explain setup requirements.
+The `(app)` layout redirects unauthenticated visitors to `/login` and authenticated visitors away from login/register. When Supabase is not configured, the app shows the setup guide instead. Email links return to the static `/auth/callback/` or `/auth/confirm/` pages, which finish sign-in in the browser. Email confirmation opens in the browser that started the sign-up (PKCE).
 
 ---
 
@@ -273,7 +278,7 @@ Backups contain personal learning data. Treat the file as sensitive and store it
 | Source | Use | Notes |
 | --- | --- | --- |
 | [dictionaryapi.dev](https://dictionaryapi.dev/) | Definitions, phonetics, parts of speech, synonyms/antonyms | Free, no key. Failures are surfaced honestly; no invented definitions. |
-| [Datamuse](https://www.datamuse.com/api/) | Related words and suggestions | Called through `/api/suggest` so the optional key never reaches the browser. Rate-limited server-side. |
+| [Datamuse](https://www.datamuse.com/api/) | Related words and suggestions | Called directly from the browser (CORS enabled, no API key). |
 | [Wikipedia / Wikimedia](https://www.mediawiki.org/wiki/API:Main_page) | Short encyclopedic extracts | Attribution is shown in the UI. |
 | Browser `SpeechSynthesis` | Pronunciation | Clearly labelled as a browser voice; availability and accent depend on the device. |
 | Curated editorial list | Word of the day | Definitions and Persian translations are written by the Divergent team, not generated or scraped. |
@@ -286,8 +291,8 @@ No AI paraphrasing, grammar correction or fabricated translations are used anywh
 
 ```bash
 npm run dev          # start the development server
-npm run build        # production build (must pass)
-npm run start        # serve the production build
+npm run build        # static export to out/ (must pass)
+npm run start        # serve the static export on http://127.0.0.1:3000
 npm run typecheck    # TypeScript, no emit
 npm test             # Vitest unit tests
 npm run test:watch   # Vitest watch mode
@@ -320,7 +325,31 @@ E2E tests build the app and serve the production build on port 3100. If the Play
 
 ---
 
-## Deployment to Vercel
+## Deployment to GitHub Pages
+
+The app builds to a static site in `out/`. The workflow at `.github/workflows/deploy.yml` builds and publishes it to GitHub Pages on every push to `main`.
+
+1. Push the repository to `main` on GitHub.
+2. Open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+3. Optional, for accounts and sync: open **Settings → Secrets and variables → Actions → Variables** and add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. You can also add `NEXT_PUBLIC_APP_URL`; the workflow derives it from the repository when it is missing.
+4. In Supabase **Authentication → URL Configuration**, add the deployed URLs (with trailing slash):
+   - `https://<user>.github.io/<repo>/auth/callback/`
+   - `https://<user>.github.io/<repo>/auth/confirm/`
+   - `https://<user>.github.io/<repo>/reset-password/`
+5. Run **Actions → Deploy to GitHub Pages → Run workflow**, or push a commit to `main`.
+6. Open `https://<user>.github.io/<repo>/`.
+
+The workflow sets `NEXT_PUBLIC_BASE_PATH=/<repo>` automatically, so the site works under the repository sub-path. For this repository the URL is <https://miladtahanian.github.io/DivergentDict/>. Without Supabase variables the dictionary works for guests and account pages show the setup guide.
+
+Local check of the same static build:
+
+```bash
+NEXT_PUBLIC_APP_URL=https://miladtahanian.github.io/DivergentDict npm run build
+node scripts/serve-preview.mjs out 4173 /DivergentDict
+# open http://127.0.0.1:4173/DivergentDict/
+```
+
+### Vercel (alternative)
 
 1. Push the repository to GitHub/GitLab.
 2. Import it in Vercel. Framework preset: **Next.js**. Build command: `npm run build`.
@@ -330,7 +359,7 @@ E2E tests build the app and serve the production build on port 3100. If the Play
 6. Add the production `/auth/callback`, `/auth/confirm` and `/reset-password` URLs to the Supabase redirect allow-list.
 7. Deploy, register a user, confirm the email, and verify dictionary, save, review, backup and delete flows.
 
-The app uses only Next.js server routes and Supabase; no separate backend or database server is required. The service worker and manifest are served as static assets from `public/`.
+The app is a static export that talks directly to Supabase and public dictionary APIs; no separate backend or database server is required. The service worker and manifest are served as static assets from `public/`.
 
 ### Production checklist
 

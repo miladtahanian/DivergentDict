@@ -75,7 +75,7 @@ export default function WritingPage() {
     };
     try {
       await saveDocument.mutateAsync({ row, isNew: true });
-      router.push(`/writing/${row.id}`);
+      router.push(`/writing/view/?id=${row.id}`);
     } catch {
       toast.error(common("error"));
     }
@@ -193,7 +193,7 @@ export default function WritingPage() {
                     {t("lastEdited", { date: formatDate(document.updated_at, locale) })}
                   </span>
                   <Link
-                    href={`/writing/${document.id}`}
+                    href={`/writing/view/?id=${document.id}`}
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
                   >
                     {t("open")}

@@ -1,20 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import { CheckCircle2, CircleAlert, DatabaseZap, ExternalLink, KeyRound, Terminal } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { BrandWordmark } from "@/components/shared/brand";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export async function generateMetadata() {
-  const t = await getTranslations("setup");
-  return { title: t("title") };
-}
-
-export default async function SetupPage() {
-  const t = await getTranslations("setup");
-  const common = await getTranslations("common");
+export default function SetupPage() {
+  const t = useTranslations("setup");
+  const common = useTranslations("common");
   const configured = isSupabaseConfigured();
 
   const steps = [

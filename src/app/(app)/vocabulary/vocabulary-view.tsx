@@ -71,7 +71,7 @@ export default function VocabularyView() {
     if (searchParams.get("new") === "1") {
       setEditing(null);
       setFormOpen(true);
-      router.replace("/vocabulary");
+      router.replace("/vocabulary/");
     }
   }, [searchParams, router]);
 

@@ -60,7 +60,14 @@ const wikiSchema = z
   })
   .passthrough();
 
-const relatedSchema = z.object({ words: z.array(z.string()) });
+const datamuseSchema = z.array(
+  z
+    .object({
+      word: z.string(),
+      score: z.number().optional(),
+    })
+    .passthrough(),
+);
 
 const WORD_PATTERN = /^[a-zA-Z][a-zA-Z\s'’-]{0,63}$/;
 
@@ -149,18 +156,44 @@ function mapMeanings(meanings: z.infer<typeof freeDictionarySchema>[number]["mea
   });
 }
 
-async function fetchRelated(word: string, mode: "related" | "synonym" | "antonym"): Promise<string[]> {
+type DatamuseMode = "suggest" | "related" | "synonym" | "antonym";
+
+/**
+ * Datamuse supports CORS, so the static build (GitHub Pages) calls it directly
+ * from the browser. The free tier works without an API key.
+ */
+async function fetchDatamuse(mode: DatamuseMode, query: string): Promise<string[]> {
+  const params = new URLSearchParams();
+  let endpoint: string;
+  if (mode === "suggest") {
+    params.set("s", query);
+    params.set("max", "8");
+    endpoint = "https://api.datamuse.com/sug";
+  } else {
+    const relation = { related: "rel_trg", synonym: "rel_syn", antonym: "rel_ant" } as const;
+    params.set(relation[mode], query);
+    params.set("max", "16");
+    endpoint = "https://api.datamuse.com/words";
+  }
+
   try {
-    const response = await fetch(
-      `/api/suggest?mode=${mode}&q=${encodeURIComponent(word)}`,
-      { headers: { Accept: "application/json" } },
-    );
+    const response = await fetch(`${endpoint}?${params.toString()}`, {
+      headers: { Accept: "application/json" },
+    });
     if (!response.ok) return [];
-    const parsed = relatedSchema.safeParse(await response.json());
-    return parsed.success ? parsed.data.words : [];
+    const parsed = datamuseSchema.safeParse(await response.json());
+    if (!parsed.success) return [];
+    return Array.from(new Set(parsed.data.map((item) => item.word)));
   } catch {
     return [];
   }
+}
+
+async function fetchRelated(
+  word: string,
+  mode: "related" | "synonym" | "antonym",
+): Promise<string[]> {
+  return fetchDatamuse(mode, word);
 }
 
 async function fetchWiki(word: string): Promise<WordLookupResult["wiki"]> {
@@ -287,14 +320,8 @@ export async function lookupWord(
 export async function fetchSuggestions(query: string): Promise<string[]> {
   const q = query.trim();
   if (q.length < 2) return [];
-  try {
-    const response = await fetch(`/api/suggest?mode=suggest&q=${encodeURIComponent(q)}`);
-    if (!response.ok) return [];
-    const parsed = relatedSchema.safeParse(await response.json());
-    return parsed.success ? parsed.data.words.slice(0, 8) : [];
-  } catch {
-    return [];
-  }
+  const words = await fetchDatamuse("suggest", q);
+  return words.slice(0, 8);
 }
 
 export async function getCachedDictionaryEntry(word: string) {

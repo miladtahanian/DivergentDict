@@ -568,7 +568,7 @@ export default function ProgressPage() {
                 {weakWords.map((word) => (
                   <Link
                     key={word.id}
-                    href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}
+                    href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}
                     className="block space-y-1.5 rounded-xl p-1 transition-colors hover:bg-accent/40"
                   >
                     <div className="flex items-center justify-between gap-2">

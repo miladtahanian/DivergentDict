@@ -32,7 +32,8 @@ import {
   useUpdateSettings,
 } from "@/features/profile/api";
 import { BackupManager } from "@/features/backup/backup-manager";
-import { setLocaleAction } from "@/app/actions/locale";
+import { useAppLocale } from "@/components/providers/intl-provider";
+import { withBasePath } from "@/lib/base-path";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Switch } from "@/components/ui/form";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -63,6 +64,7 @@ export default function SettingsView() {
   const validation = useTranslations("validation");
   const levels = useTranslations("levels");
   const locale = useLocale() as Locale;
+  const { setLocale } = useAppLocale();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { setTheme, resolvedTheme } = useTheme();
@@ -97,7 +99,7 @@ export default function SettingsView() {
   const changeTab = (value: string) => {
     const next = value as TabValue;
     setTab(next);
-    router.replace(`/settings?tab=${next}`, { scroll: false });
+    router.replace(`/settings/?tab=${next}`, { scroll: false });
   };
 
   const saveProfile = async () => {
@@ -141,10 +143,9 @@ export default function SettingsView() {
     if (next === locale) return;
     startLocaleTransition(async () => {
       try {
-        await setLocaleAction(next);
+        setLocale(next);
         await updateProfile.mutateAsync({ preferred_language: next });
         toast.success(notifications("languageUpdated"));
-        router.refresh();
       } catch {
         toast.error(errors("saveFailed"));
       }
@@ -189,7 +190,7 @@ export default function SettingsView() {
 
   const changePassword = async () => {
     try {
-      await sendPasswordReset(email, `${window.location.origin}/reset-password`);
+      await sendPasswordReset(email, `${window.location.origin}${withBasePath("/reset-password/")}`);
       toast.success(notifications("passwordEmailSent"));
     } catch {
       toast.error(errors("generic"));
@@ -200,7 +201,7 @@ export default function SettingsView() {
     try {
       await signOut();
       toast.success(notifications("signedOut"));
-      router.push("/login");
+      router.push("/login/");
       router.refresh();
     } catch {
       toast.error(errors("generic"));

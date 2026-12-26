@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -47,7 +47,16 @@ function countSentences(text: string): number {
 }
 
 export default function WritingEditorPage() {
-  const params = useParams<{ id: string }>();
+  return (
+    <Suspense fallback={<Skeleton className="h-96" />}>
+      <WritingEditorContent />
+    </Suspense>
+  );
+}
+
+function WritingEditorContent() {
+  const searchParams = useSearchParams();
+  const params = { id: searchParams.get("id") ?? "" };
   const t = useTranslations("writing");
   const common = useTranslations("common");
   const locale = useLocale() as Locale;

@@ -64,7 +64,7 @@ export function ResetPasswordForm() {
       await updatePassword(values.password);
       await signOut();
       toast.success(t("auth.passwordUpdated"));
-      router.replace("/login");
+      router.replace("/login/");
     } catch (error) {
       setFormError(t(authErrorKey(error) as never));
     }

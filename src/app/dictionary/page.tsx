@@ -136,7 +136,7 @@ export default function DictionaryPage() {
                 {recent.map((entry) => (
                   <div key={entry.id} className="group flex items-center gap-2 py-2.5">
                     <Link
-                      href={`/dictionary/${encodeURIComponent(entry.normalizedQuery)}`}
+                      href={`/dictionary/word/?w=${encodeURIComponent(entry.normalizedQuery)}`}
                       className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-1 transition-colors hover:bg-accent/50"
                     >
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.07] text-[11px] font-semibold text-primary">
@@ -191,7 +191,7 @@ export default function DictionaryPage() {
               {STARTER_WORDS.map((word) => (
                 <Link
                   key={word}
-                  href={`/dictionary/${encodeURIComponent(word)}`}
+                  href={`/dictionary/word/?w=${encodeURIComponent(word)}`}
                   className={cn(
                     "rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-primary/40 hover:text-primary",
                   )}

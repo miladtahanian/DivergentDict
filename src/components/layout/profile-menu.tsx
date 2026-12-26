@@ -32,8 +32,7 @@ export function ProfileMenu() {
     try {
       await signOut();
       toast.success(notifications("signedOut"));
-      router.replace("/login");
-      router.refresh();
+      router.replace("/login/");
     } catch {
       toast.error(common("error"));
       setSigningOut(false);
@@ -84,7 +83,7 @@ export function ProfileMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/about">
+          <Link href="/#about">
             <Info />
             {common("more")}
           </Link>

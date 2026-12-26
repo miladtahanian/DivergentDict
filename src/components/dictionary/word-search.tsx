@@ -81,7 +81,7 @@ export function WordSearch({
     setOpen(false);
     setActiveIndex(-1);
     onNavigate?.();
-    router.push(`/dictionary/${encodeURIComponent(normalized)}`);
+    router.push(`/dictionary/word/?w=${encodeURIComponent(normalized)}`);
   };
 
   return (

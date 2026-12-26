@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -36,7 +36,16 @@ import type { Locale } from "@/lib/i18n/config";
 import type { CollectionWord } from "@/types/domain";
 
 export default function CollectionDetailPage() {
-  const params = useParams<{ id: string }>();
+  return (
+    <Suspense fallback={<Skeleton className="h-96" />}>
+      <CollectionDetailContent />
+    </Suspense>
+  );
+}
+
+function CollectionDetailContent() {
+  const searchParams = useSearchParams();
+  const params = { id: searchParams.get("id") ?? "" };
   const router = useRouter();
   const locale = useLocale() as Locale;
   const t = useTranslations("collections");
@@ -106,7 +115,7 @@ export default function CollectionDetailPage() {
     try {
       await deleteCollection.mutateAsync(collection.id);
       toast.success(t("deleted"));
-      router.replace("/collections");
+      router.replace("/collections/");
     } catch {
       toast.error(common("error"));
     }
@@ -205,7 +214,7 @@ export default function CollectionDetailPage() {
                 className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/40 sm:grid-cols-[minmax(0,2fr)_1fr_0.8fr_auto]"
               >
                 <Link
-                  href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}
+                  href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}
                   className="flex min-w-0 items-center gap-3"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
@@ -259,7 +268,7 @@ export default function CollectionDetailPage() {
                     <Volume2 className="size-3.5" />
                   </button>
                   <Link
-                    href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}
+                    href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}
                     className="flex size-7 items-center justify-center rounded-lg text-muted hover:bg-accent hover:text-foreground"
                     aria-label={common("open")}
                   >

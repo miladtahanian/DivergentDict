@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -57,7 +57,16 @@ import { cn } from "@/lib/utils";
 import type { DictionaryEntry } from "@/types/domain";
 
 export default function ReadingDocumentPage() {
-  const params = useParams<{ id: string }>();
+  return (
+    <Suspense fallback={<Skeleton className="h-96" />}>
+      <ReadingDocumentContent />
+    </Suspense>
+  );
+}
+
+function ReadingDocumentContent() {
+  const searchParams = useSearchParams();
+  const params = { id: searchParams.get("id") ?? "" };
   const t = useTranslations("reading");
   const common = useTranslations("common");
   const dictT = useTranslations("dictionary");
@@ -398,7 +407,7 @@ export default function ReadingDocumentPage() {
                     {savedWord ? common("edit") : t("saveWord")}
                   </Button>
                   <Button asChild size="sm" variant="secondary">
-                    <Link href={`/dictionary/${encodeURIComponent(lookup.data.entry.word)}`}>
+                    <Link href={`/dictionary/word/?w=${encodeURIComponent(lookup.data.entry.word)}`}>
                       {t("openDictionary")}
                       <ArrowRight className="size-3.5 rtl:rotate-180" />
                     </Link>
@@ -420,7 +429,7 @@ export default function ReadingDocumentPage() {
                     {t("saveWord")}
                   </Button>
                   <Button asChild size="sm" variant="secondary">
-                    <Link href={`/dictionary/${encodeURIComponent(selected ?? "")}`}>
+                    <Link href={`/dictionary/word/?w=${encodeURIComponent(selected ?? "")}`}>
                       {t("openDictionary")}
                       <ArrowRight className="size-3.5 rtl:rotate-180" />
                     </Link>

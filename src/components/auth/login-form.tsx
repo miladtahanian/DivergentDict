@@ -25,7 +25,7 @@ export function LoginForm() {
   const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/dashboard";
+  const next = searchParams.get("next") ?? "/dashboard/";
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -43,8 +43,10 @@ export function LoginForm() {
     try {
       await signInWithPassword(values.email.trim(), values.password);
       toast.success(t("common.welcomeBack"));
-      router.replace(next.startsWith("/") ? next : "/dashboard");
-      router.refresh();
+      const target = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard/";
+      const [path, ...rest] = target.split(/(?=[?#])/);
+      const normalizedPath = path!.endsWith("/") ? path : `${path}/`;
+      router.replace(`${normalizedPath}${rest.join("")}`);
     } catch (error) {
       setFormError(t(authErrorKey(error) as never));
     }

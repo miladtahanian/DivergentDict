@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { resendConfirmation, signUpWithPassword } from "@/lib/auth";
 import { authErrorKey } from "@/lib/auth-error-message";
+import { authCallbackUrl } from "@/lib/auth-redirect";
 
 const schema = z
   .object({
@@ -48,7 +49,7 @@ export function RegisterForm() {
   const onSubmit = async (values: FormValues) => {
     setFormError(null);
     try {
-      const redirectTo = `${window.location.origin}/auth/callback?next=/dashboard`;
+      const redirectTo = authCallbackUrl("/dashboard");
       const data = await signUpWithPassword({
         email: values.email.trim(),
         password: values.password,
@@ -58,8 +59,7 @@ export function RegisterForm() {
 
       if (data.session) {
         toast.success(t("common.success"));
-        router.replace("/dashboard");
-        router.refresh();
+        router.replace("/dashboard/");
         return;
       }
 
@@ -76,7 +76,7 @@ export function RegisterForm() {
     try {
       await resendConfirmation(
         pendingEmail,
-        `${window.location.origin}/auth/callback?next=/dashboard`,
+        authCallbackUrl("/dashboard"),
       );
       setResent(true);
       toast.success(t("auth.emailResent"));

@@ -198,7 +198,7 @@ export default function HistoryPage() {
                 className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/40 sm:grid-cols-[minmax(0,2fr)_0.8fr_0.7fr_0.9fr_auto]"
               >
                 <Link
-                  href={`/dictionary/${encodeURIComponent(entry.normalizedQuery)}`}
+                  href={`/dictionary/word/?w=${encodeURIComponent(entry.normalizedQuery)}`}
                   className="flex min-w-0 items-center gap-3"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
@@ -238,7 +238,7 @@ export default function HistoryPage() {
 
                 <span className="flex items-center justify-end gap-0.5">
                   <Link
-                    href={`/dictionary/${encodeURIComponent(entry.normalizedQuery)}`}
+                    href={`/dictionary/word/?w=${encodeURIComponent(entry.normalizedQuery)}`}
                     className="flex size-7 items-center justify-center rounded-lg text-muted hover:bg-accent hover:text-foreground"
                     aria-label={t("searchAgain")}
                   >

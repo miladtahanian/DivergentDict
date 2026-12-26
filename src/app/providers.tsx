@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider, useTheme } from "next-themes";
 import { Toaster } from "sonner";
 import { useLocale } from "next-intl";
+import { withBasePath } from "@/lib/base-path";
 
 function ServiceWorkerRegistrar() {
   useEffect(() => {
@@ -30,7 +31,7 @@ function ServiceWorkerRegistrar() {
     }
 
     const register = () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
+      navigator.serviceWorker.register(withBasePath("/sw.js")).catch(() => {
         // Offline support is progressive; registration failure is non-fatal.
       });
     };

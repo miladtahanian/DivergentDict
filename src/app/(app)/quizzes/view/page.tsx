@@ -1,7 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -41,7 +42,16 @@ import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 export default function QuizResultPage() {
-  const params = useParams<{ id: string }>();
+  return (
+    <Suspense fallback={<Skeleton className="h-96" />}>
+      <QuizResultContent />
+    </Suspense>
+  );
+}
+
+function QuizResultContent() {
+  const searchParams = useSearchParams();
+  const params = { id: searchParams.get("id") ?? "" };
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const snapshot = useLearningSnapshot();
@@ -249,7 +259,7 @@ export default function QuizResultPage() {
                         ) : null}
                         {word ? (
                           <Link
-                            href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}
+                            href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}
                             className="text-sm font-medium hover:text-primary hover:underline"
                           >
                             {word.word}
@@ -328,7 +338,7 @@ export default function QuizResultPage() {
                           </div>
                           {word ? (
                             <Link
-                              href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}
+                              href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}
                               className="flex size-7 items-center justify-center rounded-lg text-muted hover:bg-accent hover:text-foreground"
                               aria-label={t("common.open")}
                             >

@@ -105,7 +105,7 @@ export function WordDetailsDialog({
                 </Link>
               </Button>
               <Button asChild size="sm" variant="secondary">
-                <Link href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}>
+                <Link href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}>
                   <Layers className="size-4" />
                   {t("dictionary.openInVocabulary")}
                 </Link>

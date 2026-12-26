@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { getLocale } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
+import { IntlProvider } from "@/components/providers/intl-provider";
+import { AuthSessionProvider } from "@/components/providers/auth-session-provider";
 import { Providers } from "./providers";
-import { dirFor, type Locale } from "@/lib/i18n/config";
 import { getSiteUrl } from "@/lib/seo";
+import { withBasePath } from "@/lib/base-path";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,14 +15,14 @@ export const metadata: Metadata = {
   description:
     "A bilingual English learning workspace: dictionary, vocabulary, spaced repetition, quizzes, reading and writing.",
   applicationName: "Divergent",
-  manifest: "/manifest.webmanifest",
+  manifest: withBasePath("/manifest.webmanifest"),
   icons: {
     icon: [
-      { url: "/icons/icon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: withBasePath("/icons/icon.svg"), type: "image/svg+xml" },
+      { url: withBasePath("/icons/icon-192.png"), sizes: "192x192", type: "image/png" },
+      { url: withBasePath("/icons/icon-512.png"), sizes: "512x512", type: "image/png" },
     ],
-    apple: "/icons/apple-touch-icon.png",
+    apple: withBasePath("/icons/apple-touch-icon.png"),
   },
   appleWebApp: {
     capable: true,
@@ -42,15 +42,15 @@ export const viewport: Viewport = {
   ],
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = (await getLocale()) as Locale;
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body className="min-h-dvh">
-        <NextIntlClientProvider>
-          <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        <IntlProvider>
+          <AuthSessionProvider>
+            <Providers>{children}</Providers>
+          </AuthSessionProvider>
+        </IntlProvider>
       </body>
     </html>
   );

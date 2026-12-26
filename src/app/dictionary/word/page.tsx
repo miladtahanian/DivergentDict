@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -78,14 +78,22 @@ function WordSkeleton() {
 }
 
 export default function WordPage() {
-  const params = useParams<{ word: string }>();
+  return (
+    <Suspense fallback={<WordSkeleton />}>
+      <WordPageContent />
+    </Suspense>
+  );
+}
+
+function WordPageContent() {
+  const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const session = useOptionalSession();
   const userId = session?.userId ?? GUEST_USER_ID;
   const searchHistoryEnabled = session?.settings.search_history_enabled ?? true;
-  const rawWord = params?.word ? decodeURIComponent(params.word) : "";
+  const rawWord = searchParams.get("w") ?? "";
   const word = normalizeWord(rawWord);
 
   const query = useQuery({
@@ -141,10 +149,11 @@ export default function WordPage() {
     }
   };
 
-  if (!word) {
-    router.replace("/dictionary");
-    return null;
-  }
+  useEffect(() => {
+    if (!word) router.replace("/dictionary/");
+  }, [word, router]);
+
+  if (!word) return null;
 
   if (query.isLoading) {
     return (
@@ -351,7 +360,7 @@ export default function WordPage() {
                       {allSynonyms.map((item) => (
                         <Link
                           key={item}
-                          href={`/dictionary/${encodeURIComponent(item)}`}
+                          href={`/dictionary/word/?w=${encodeURIComponent(item)}`}
                           className="rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary"
                         >
                           {item}
@@ -369,7 +378,7 @@ export default function WordPage() {
                       {allAntonyms.map((item) => (
                         <Link
                           key={item}
-                          href={`/dictionary/${encodeURIComponent(item)}`}
+                          href={`/dictionary/word/?w=${encodeURIComponent(item)}`}
                           className="rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary"
                         >
                           {item}
@@ -391,7 +400,7 @@ export default function WordPage() {
                 {related.map((item) => (
                   <Link
                     key={item}
-                    href={`/dictionary/${encodeURIComponent(item)}`}
+                    href={`/dictionary/word/?w=${encodeURIComponent(item)}`}
                     className="rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary"
                   >
                     {item}

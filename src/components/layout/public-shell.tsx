@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { BrandWordmark } from "@/components/shared/brand";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -10,10 +12,10 @@ import { Button } from "@/components/ui/button";
  * Authenticated visitors get the full app shell from the route layout instead.
  * Account and authentication prompts are intentionally omitted for now.
  */
-export async function PublicShell({ children }: { children: React.ReactNode }) {
-  const common = await getTranslations("common");
-  const nav = await getTranslations("navigation");
-  const landing = await getTranslations("landing");
+export function PublicShell({ children }: { children: React.ReactNode }) {
+  const common = useTranslations("common");
+  const nav = useTranslations("navigation");
+  const landing = useTranslations("landing");
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">

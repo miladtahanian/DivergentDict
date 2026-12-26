@@ -1,32 +1,48 @@
-import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+"use client";
+
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Loader2 } from "lucide-react";
 import { AuthenticatedShell } from "@/components/layout/authenticated-shell";
 import { ConfigRequired } from "@/components/shared/config-required";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { requireSession } from "@/lib/supabase/server";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import { fallbackProfile, fallbackSettings } from "@/lib/profile";
 import type { Locale } from "@/lib/i18n/config";
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  if (!isSupabaseConfigured()) {
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { configured, loading, user, profile, settings } = useAuthSession();
+  const locale = useLocale() as Locale;
+  const common = useTranslations("common");
+
+  useEffect(() => {
+    if (!configured || loading || user) return;
+    const current = pathname.replace(/\/+$/, "") || "/";
+    const next = current === "/dashboard" ? "" : `${current}/`;
+    router.replace(
+      next ? `/login/?next=${encodeURIComponent(next)}` : "/login/",
+    );
+  }, [configured, loading, user, router, pathname]);
+
+  if (!configured) {
     return <ConfigRequired />;
   }
 
-  const { user, profile, settings } = await requireSession();
-  if (!user) {
-    redirect("/login");
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </div>
+    );
   }
-
-  const locale = (await getLocale()) as Locale;
-  const common = await getTranslations("common");
-  const resolvedProfile = profile ?? fallbackProfile(user, locale, common("appName"));
-  const resolvedSettings = settings ?? fallbackSettings(user.id);
 
   return (
     <AuthenticatedShell
       user={user}
-      profile={resolvedProfile}
-      settings={resolvedSettings}
+      profile={profile ?? fallbackProfile(user, locale, common("appName"))}
+      settings={settings ?? fallbackSettings(user.id)}
     >
       {children}
     </AuthenticatedShell>

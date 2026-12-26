@@ -1,16 +1,21 @@
-import { Suspense } from "react";
+"use client";
+
+import { Suspense, useEffect } from "react";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 
-export async function generateMetadata() {
-  const t = await getTranslations("auth");
-  return { title: t("signIn") };
-}
+export default function LoginPage() {
+  const t = useTranslations("auth");
+  const router = useRouter();
+  const { user } = useAuthSession();
 
-export default async function LoginPage() {
-  const t = await getTranslations("auth");
+  useEffect(() => {
+    if (user) router.replace("/dashboard/");
+  }, [user, router]);
 
   return (
     <AuthShell

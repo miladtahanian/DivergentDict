@@ -42,7 +42,7 @@ export const WORKSPACE_NAV: NavItem[] = [
 
 export const FOOTER_NAV: NavItem[] = [
   { href: "/settings", labelKey: "navigation.settings", icon: Settings },
-  { href: "/about", labelKey: "navigation.about", icon: Info },
+  { href: "/#about", labelKey: "navigation.about", icon: Info },
 ];
 
 export const MOBILE_NAV: NavItem[] = [

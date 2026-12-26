@@ -1,6 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowUpRight,
   BookOpenCheck,
@@ -24,11 +26,11 @@ import { getSiteUrl } from "@/lib/seo";
  * The full About story, shared by the single-page landing.
  * It intentionally contains no authentication or account prompts.
  */
-export async function AboutContent() {
-  const t = await getTranslations("about");
-  const common = await getTranslations("common");
-  const nav = await getTranslations("navigation");
-  const locale = await getLocale();
+export function AboutContent() {
+  const t = useTranslations("about");
+  const common = useTranslations("common");
+  const nav = useTranslations("navigation");
+  const locale = useLocale();
   const site = getSiteUrl();
   const aboutUrl = `${site}/#about`;
 

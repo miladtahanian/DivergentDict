@@ -280,7 +280,7 @@ export default function DashboardPage() {
                 {dueWords.slice(0, 5).map((word) => (
                   <Link
                     key={word.id}
-                    href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}
+                    href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}
                     className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 transition-colors hover:bg-accent"
                   >
                     <span className="min-w-0">
@@ -440,7 +440,7 @@ export default function DashboardPage() {
                 {recentlySaved.map((word) => (
                   <Link
                     key={word.id}
-                    href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}
+                    href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}
                     className="flex items-center gap-3 py-3 transition-colors hover:bg-accent/40"
                   >
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
@@ -486,7 +486,7 @@ export default function DashboardPage() {
                 {weakWords.map((word) => (
                   <Link
                     key={word.id}
-                    href={`/dictionary/${encodeURIComponent(word.normalized_word)}`}
+                    href={`/dictionary/word/?w=${encodeURIComponent(word.normalized_word)}`}
                     className="block space-y-1.5 rounded-xl p-1 transition-colors hover:bg-accent/50"
                   >
                     <div className="flex items-center justify-between gap-2">

@@ -10,6 +10,7 @@ import { Loader2, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { sendPasswordReset } from "@/lib/auth";
+import { authCallbackUrl } from "@/lib/auth-redirect";
 import { toast } from "sonner";
 
 const schema = z.object({ email: z.string().email() });
@@ -31,7 +32,7 @@ export function ForgotPasswordForm() {
     try {
       await sendPasswordReset(
         values.email.trim(),
-        `${window.location.origin}/auth/callback?next=/reset-password`,
+        authCallbackUrl("/reset-password/"),
       );
       toast.success(t("notifications.passwordEmailSent"));
       setSentTo(values.email.trim());
