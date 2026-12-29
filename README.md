@@ -30,7 +30,7 @@ A bilingual (Persian / English), offline-first English learning workspace. Diver
 
 | Area | What it does |
 | --- | --- |
-| Dictionary | Live lookups via dictionaryapi.dev, Datamuse related words server-side, Wikipedia summaries, pronunciation, cached results, local search history. |
+| Dictionary | Live lookups via Merriam-Webster Collegiate + Thesaurus (priority), dictionaryapi.dev fallback, Datamuse related words, Wikipedia summaries, pronunciation, cached results, local search history. |
 | Vocabulary | Add, edit, tag, filter, sort and delete words; save translations, notes, examples and synonyms; track mastery and review state. |
 | Collections | Group words into themed, colour-coded collections with custom icons. |
 | Flashcards | Flip cards built from your vocabulary with four SM-2 ratings (Again, Hard, Good, Easy). |
@@ -194,6 +194,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_BASE_PATH=
+NEXT_PUBLIC_MW_COLLEGIATE_KEY=your-collegiate-key
+NEXT_PUBLIC_MW_THESAURUS_KEY=your-thesaurus-key
 ```
 
 | Variable | Required | Purpose |
@@ -202,6 +204,8 @@ NEXT_PUBLIC_BASE_PATH=
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes (for accounts) | Public anon key; RLS enforces access |
 | `NEXT_PUBLIC_APP_URL` | recommended | Public site URL used for metadata, sitemap and robots.txt (includes the sub-path on GitHub Pages, no trailing slash) |
 | `NEXT_PUBLIC_BASE_PATH` | for sub-path hosting | Sub-path the site is served from, e.g. `/DivergentDict`. Leave empty locally |
+| `NEXT_PUBLIC_MW_COLLEGIATE_KEY` | optional | Merriam-Webster Collegiate API key (priority definitions source) |
+| `NEXT_PUBLIC_MW_THESAURUS_KEY` | optional | Merriam-Webster Thesaurus API key (priority synonyms/antonyms source) |
 
 All values are read at build time for the static export. Without Supabase values the site still builds and runs in guest dictionary mode.
 
@@ -277,7 +281,8 @@ Backups contain personal learning data. Treat the file as sensitive and store it
 
 | Source | Use | Notes |
 | --- | --- | --- |
-| [dictionaryapi.dev](https://dictionaryapi.dev/) | Definitions, phonetics, parts of speech, synonyms/antonyms | Free, no key. Failures are surfaced honestly; no invented definitions. |
+| [Merriam-Webster](https://dictionaryapi.com/) | Definitions, phonetics, part of speech (Collegiate) and synonyms/antonyms (Thesaurus) | Priority source. Needs `NEXT_PUBLIC_MW_COLLEGIATE_KEY` and `NEXT_PUBLIC_MW_THESAURUS_KEY`. Falls back to dictionaryapi.dev when a key is missing or the word is not found. |
+| [dictionaryapi.dev](https://dictionaryapi.dev/) | Definitions, phonetics, parts of speech, synonyms/antonyms | Fallback when Merriam-Webster has no result. Free, no key. Failures are surfaced honestly; no invented definitions. |
 | [Datamuse](https://www.datamuse.com/api/) | Related words and suggestions | Called directly from the browser (CORS enabled, no API key). |
 | [Wikipedia / Wikimedia](https://www.mediawiki.org/wiki/API:Main_page) | Short encyclopedic extracts | Attribution is shown in the UI. |
 | Browser `SpeechSynthesis` | Pronunciation | Clearly labelled as a browser voice; availability and accent depend on the device. |

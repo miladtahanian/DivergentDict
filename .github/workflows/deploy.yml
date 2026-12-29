@@ -38,6 +38,8 @@ jobs:
           NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL || 'https://divergentdict.ir' }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_MW_COLLEGIATE_KEY: ${{ vars.NEXT_PUBLIC_MW_COLLEGIATE_KEY }}
+          NEXT_PUBLIC_MW_THESAURUS_KEY: ${{ vars.NEXT_PUBLIC_MW_THESAURUS_KEY }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
