@@ -74,6 +74,8 @@ export interface DictionaryEntry {
   phonetic?: string;
   phonetics: DictionaryPhonetic[];
   meanings: DictionaryMeaning[];
+  /** Persian translation fetched from a free en→fa source, when available. */
+  translation?: string;
   origin?: string;
   sourceUrls?: string[];
 }

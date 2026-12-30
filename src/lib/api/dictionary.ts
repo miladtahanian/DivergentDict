@@ -111,6 +111,50 @@ const mwThesaurusSchema = z
   })
   .passthrough();
 
+const myMemorySchema = z
+  .object({
+    responseData: z
+      .object({
+        translatedText: z.string().optional(),
+      })
+      .passthrough()
+      .optional(),
+    responseStatus: z.union([z.number(), z.string()]).optional(),
+    quotaFinished: z.boolean().optional(),
+  })
+  .passthrough();
+
+const wiktionaryTranslationsSchema = z
+  .object({
+    entries: z
+      .array(
+        z
+          .object({
+            senses: z
+              .array(
+                z
+                  .object({
+                    translations: z
+                      .array(
+                        z
+                          .object({
+                            language: z.object({ code: z.string() }).passthrough(),
+                            word: z.string(),
+                          })
+                          .passthrough(),
+                      )
+                      .optional(),
+                  })
+                  .passthrough(),
+              )
+              .optional(),
+          })
+          .passthrough(),
+      )
+      .optional(),
+  })
+  .passthrough();
+
 const MW_BASE = "https://dictionaryapi.com/api/v3/references";
 const MW_COLLEGIATE_KEY = (process.env.NEXT_PUBLIC_MW_COLLEGIATE_KEY ?? "").trim();
 const MW_THESAURUS_KEY = (process.env.NEXT_PUBLIC_MW_THESAURUS_KEY ?? "").trim();
@@ -386,6 +430,76 @@ async function fetchMerriamWebster(word: string): Promise<DictionaryEntry | null
   return entry;
 }
 
+const PERSIAN_SCRIPT = /[\u0600-\u06FF]/;
+const TRANSLATION_WARNING = /MYMEMORY WARNING|NO QUERY SPECIFIED|PLEASE SELECT TWO DISTINCT LANGUAGES|QUERY LENGTH LIMIT/i;
+
+function tidyTranslation(text: string): string {
+  return text
+    .replace(/^[\.\s,;:!?\-–—]+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * MyMemory translation memory: free, no key, CORS enabled (en → fa).
+ */
+async function fetchMyMemoryPersian(word: string): Promise<string | null> {
+  try {
+    const response = await fetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=${encodeURIComponent("en|fa")}`,
+      { headers: { Accept: "application/json" } },
+    );
+    if (!response.ok) return null;
+    const parsed = myMemorySchema.safeParse(await response.json());
+    if (!parsed.success) return null;
+    const status = Number(parsed.data.responseStatus ?? 0);
+    if (status !== 200 || parsed.data.quotaFinished) return null;
+    const raw = parsed.data.responseData?.translatedText ?? "";
+    if (!raw || TRANSLATION_WARNING.test(raw)) return null;
+    const text = tidyTranslation(raw);
+    if (!text || !PERSIAN_SCRIPT.test(text)) return null;
+    return text;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Wiktionary translations through freedictionaryapi.com: free, no key, CORS enabled.
+ * Used as a fallback when MyMemory gives no Persian result.
+ */
+async function fetchWiktionaryPersian(word: string): Promise<string | null> {
+  try {
+    const response = await fetch(
+      `https://freedictionaryapi.com/api/v1/entries/en/${encodeURIComponent(word)}?translations=true`,
+      { headers: { Accept: "application/json" } },
+    );
+    if (!response.ok) return null;
+    const parsed = wiktionaryTranslationsSchema.safeParse(await response.json());
+    if (!parsed.success) return null;
+    const words: string[] = [];
+    for (const entry of parsed.data.entries ?? []) {
+      for (const sense of entry.senses ?? []) {
+        for (const item of sense.translations ?? []) {
+          if (item.language.code === "fa" && PERSIAN_SCRIPT.test(item.word)) {
+            const cleaned = tidyTranslation(item.word);
+            if (cleaned && !words.includes(cleaned)) words.push(cleaned);
+          }
+        }
+      }
+    }
+    return words.length > 0 ? words.slice(0, 3).join("، ") : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchPersianTranslation(word: string): Promise<string | null> {
+  const fromMyMemory = await fetchMyMemoryPersian(word);
+  if (fromMyMemory) return fromMyMemory;
+  return fetchWiktionaryPersian(word);
+}
+
 async function fetchFreeDictionary(word: string): Promise<DictionaryEntry> {
   const payload = await requestJson(
     `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
@@ -531,11 +645,17 @@ export async function lookupWord(
     }
 
     try {
-      const [entry, relatedRaw, wiki] = await Promise.all([
+      const [rawEntry, relatedRaw, wiki, translation] = await Promise.all([
         fetchDictionaryEntry(word),
         fetchRelated(word, "related"),
         fetchWiki(word),
+        fetchPersianTranslation(word),
       ]);
+
+      const entry: DictionaryEntry =
+        translation && !rawEntry.translation
+          ? { ...rawEntry, translation }
+          : rawEntry;
 
       const related =
         relatedRaw.length > 0

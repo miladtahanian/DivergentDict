@@ -30,7 +30,7 @@ A bilingual (Persian / English), offline-first English learning workspace. Diver
 
 | Area | What it does |
 | --- | --- |
-| Dictionary | Live lookups via Merriam-Webster Collegiate + Thesaurus (priority), dictionaryapi.dev fallback, Datamuse related words, Wikipedia summaries, pronunciation, cached results, local search history. |
+| Dictionary | Live lookups via Merriam-Webster Collegiate + Thesaurus (priority), dictionaryapi.dev fallback, automatic Persian translation (MyMemory, Wiktionary fallback), Datamuse related words, Wikipedia summaries, pronunciation, cached results, local search history. |
 | Vocabulary | Add, edit, tag, filter, sort and delete words; save translations, notes, examples and synonyms; track mastery and review state. |
 | Collections | Group words into themed, colour-coded collections with custom icons. |
 | Flashcards | Flip cards built from your vocabulary with four SM-2 ratings (Again, Hard, Good, Easy). |
@@ -78,7 +78,7 @@ Detail pages and account links (static-export friendly):
 - `/auth/callback` — completes Supabase PKCE sign-in in the browser
 - `/auth/confirm` — confirms email links (`token_hash`) in the browser
 
-Datamuse suggestions and related words are fetched directly from the browser (Datamuse allows cross-origin requests; no API key is needed).
+Datamuse suggestions/related words and the Persian translation (MyMemory, with Wiktionary via freedictionaryapi.com as fallback) are fetched directly from the browser. Both allow cross-origin requests and need no API key.
 
 ---
 
@@ -283,6 +283,8 @@ Backups contain personal learning data. Treat the file as sensitive and store it
 | --- | --- | --- |
 | [Merriam-Webster](https://dictionaryapi.com/) | Definitions, phonetics, part of speech (Collegiate) and synonyms/antonyms (Thesaurus) | Priority source. Needs `NEXT_PUBLIC_MW_COLLEGIATE_KEY` and `NEXT_PUBLIC_MW_THESAURUS_KEY`. Falls back to dictionaryapi.dev when a key is missing or the word is not found. |
 | [dictionaryapi.dev](https://dictionaryapi.dev/) | Definitions, phonetics, parts of speech, synonyms/antonyms | Fallback when Merriam-Webster has no result. Free, no key. Failures are surfaced honestly; no invented definitions. |
+| [MyMemory](https://mymemory.translated.net/) | Persian translation (en → fa) | Called directly from the browser (CORS enabled, no API key). Free quota is limited per IP. Shown as an automatic translation with a note. |
+| [freedictionaryapi.com](https://freedictionaryapi.com/) (Wiktionary) | Persian translation fallback | Used only when MyMemory gives no Persian result. Free, no key, CORS enabled. |
 | [Datamuse](https://www.datamuse.com/api/) | Related words and suggestions | Called directly from the browser (CORS enabled, no API key). |
 | [Wikipedia / Wikimedia](https://www.mediawiki.org/wiki/API:Main_page) | Short encyclopedic extracts | Attribution is shown in the UI. |
 | Browser `SpeechSynthesis` | Pronunciation | Clearly labelled as a browser voice; availability and accent depend on the device. |

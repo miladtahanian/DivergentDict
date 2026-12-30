@@ -417,16 +417,22 @@ function WordPageContent() {
               <CardTitle>{t("dictionary.translationTitle")}</CardTitle>
             </CardHeader>
             <CardContent>
-              {saved?.translation ? (
+              {saved?.translation ?? entry.translation ? (
                 <p className="text-lg leading-8" dir="rtl" lang="fa">
-                  {saved.translation}
+                  {saved?.translation ?? entry.translation}
                 </p>
               ) : (
                 <p className="text-sm leading-6 text-muted">{t("dictionary.noTranslation")}</p>
               )}
-              <p className="mt-3 text-[11px] leading-5 text-muted">
-                {saved ? t("dictionary.addNoteHint") : t("dictionary.translationHint")}
-              </p>
+              {entry.translation && !saved ? (
+                <p className="mt-3 text-[11px] leading-5 text-muted">
+                  {t("dictionary.machineTranslationNote")}
+                </p>
+              ) : (
+                <p className="mt-3 text-[11px] leading-5 text-muted">
+                  {saved ? t("dictionary.addNoteHint") : t("dictionary.translationHint")}
+                </p>
+              )}
               {saved?.personal_notes ? (
                 <div className="mt-3 rounded-xl border border-border bg-background p-3">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">

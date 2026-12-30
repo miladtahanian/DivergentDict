@@ -66,12 +66,12 @@ export function SaveWordDialog({
   useEffect(() => {
     if (!open) return;
     reset({
-      translation: existing?.translation ?? "",
+      translation: existing?.translation ?? entry.translation ?? "",
       notes: existing?.personal_notes ?? "",
       tags: existing?.tags.join(", ") ?? "",
       collectionId: defaultCollectionId ?? "",
     });
-  }, [open, existing, defaultCollectionId, reset]);
+  }, [open, existing, defaultCollectionId, reset, entry.translation]);
 
   const collections = collectionsQuery.data?.collections ?? [];
   const links = collectionsQuery.data?.links ?? [];
